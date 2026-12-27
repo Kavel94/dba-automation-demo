@@ -1,8 +1,43 @@
-# Genererade rapporter och säkerhetskopior
+# Generated reports and backups
 /reports/
 /backups/
-# Lokala hemligheter (använd aldrig riktiga uppgifter i övningsmiljön)
+
+# Environment variables and secrets
 .env
 .env.*
+!.env.example
 *.pem
 *.key
+
+# Vim swap files
+[._]*.s[a-v][a-z]
+!*.svg
+[._]*.sw[a-p]
+[._]s[a-rt-v][a-z]
+[._]ss[a-gi-z]
+[._]sw[a-p]
+
+# Vim session files
+Session.vim
+Sessionx.vim
+
+# Temporary files
+.netrwhist
+*~
+
+# Auto-generated tag files
+tags
+
+# Persistent undo
+[._]*.un~
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Vagrant local files
+.vagrant/
