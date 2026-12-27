@@ -15,7 +15,7 @@ Alla data, loggar och konfigurationsvärden är fiktiva. Ingen databashanterare 
 
 Run from the project root:
         
-        `bash scripts/analyze-demo.sh`
+        bash scripts/analyze-demo.sh
 
 The report is saved in `reports/demo-errors.txt`. The script automatically identifies all ERROR lines in the `logs/demo.log` file and saves it
 as a text file in  `reports/demo-errors.txt`.
@@ -24,7 +24,7 @@ as a text file in  `reports/demo-errors.txt`.
 
 Run from the project root:
 
-        `bash scripts/analyze-log.sh`
+        bash scripts/analyze-log.sh
 
 The report is saved in `reports/errors.txt`. The script automatically identifies all ERROR lines in the `logs/database.log` file and saves it 
 as a text file in `reports/errors.txt`. 
