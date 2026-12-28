@@ -29,5 +29,29 @@ Run from the project root:
 The report is saved in `reports/errors.txt`. The script automatically identifies all ERROR lines in the `logs/database.log` file and saves it 
 as a text file in `reports/errors.txt`. 
 
+## Backup
 
+### Backup script for data and configuration files
+
+Run from the project root:
+
+    bash scripts/backup-demo.sh
+
+The script creates a compressed backup of the `data/` and `config/`
+directories. The backup is saved as `files.tar.gz` in a timestamped
+directory under `backups/`.
+
+## Configuration
+
+### Script that updates the log level
+
+Run from the project root:
+
+    bash scripts/configure-demo.sh
+
+The script updates `log_level` to `WARNING` in `config/database.conf`.
+A backup of the previous configuration is saved in
+`backups/database-before.conf`.
+
+The updated log level will be  displayed in the terminal.
 
