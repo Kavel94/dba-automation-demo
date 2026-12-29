@@ -55,3 +55,16 @@ A backup of the previous configuration is saved in
 
 The updated log level will be  displayed in the terminal.
 
+### Script that enables backups
+
+Run from the project root:
+
+    bash scripts/configure.sh
+
+The script changes `backup_enabled` from `false` to `true`
+in `config/database.conf`. All other settings remain unchanged.
+
+A backup of the previous configuration is saved in
+`backups/database-before-configure.conf`.
+
+The updated value is displayed in the terminal.
