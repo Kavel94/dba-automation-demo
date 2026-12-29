@@ -1,70 +1,174 @@
 # DBA Automation – DBAD26
 
 En simulerad databasdriftmiljö för kursen Automation och skripting.
-Alla data, loggar och konfigurationsvärden är fiktiva. Ingen databashanterare behövs.
+Alla data, loggar och konfigurationsvärden är fiktiva.
+Ingen databashanterare behövs.
 
 ## Startfiler
-- `logs/demo.log`: demonstrationslogg för lärarens exempel.
-- `logs/database.log`: loggfil för studentens praktiska arbete.
-- `config/database.conf`: simulerad konfiguration.
-- `data/`: fiktiva CSV-filer för backupövningar.
 
-## Log analysis
+- `logs/demo.log` – Demonstrationslogg för lärarens exempel.
+- `logs/database.log` – Loggfil för studentens praktiska arbete.
+- `config/database.conf` – Simulerad konfigurationsfil.
+- `data/` – Fiktiva CSV-filer för backupövningar.
 
-### Script that targets the `logs/demo.log` file.
+## Logganalys
 
-Run from the project root:
-        
-        bash scripts/analyze-demo.sh
+### Analys av demonstrationslogg
 
-The report is saved in `reports/demo-errors.txt`. The script automatically identifies all ERROR lines in the `logs/demo.log` file and saves it
-as a text file in  `reports/demo-errors.txt`.
+Kör följande kommando från projektets rotkatalog:
 
-### Script that targets the `logs/database.log` file.
+```bash
+bash scripts/analyze-demo.sh
+```
 
-Run from the project root:
+Skriptet identifierar samtliga rader som innehåller ERROR i
+`logs/demo.log` och sparar resultatet i `reports/demo-errors.txt`.
 
-        bash scripts/analyze-log.sh
+### Analys av databaslogg
 
-The report is saved in `reports/errors.txt`. The script automatically identifies all ERROR lines in the `logs/database.log` file and saves it 
-as a text file in `reports/errors.txt`. 
+Kör följande kommando från projektets rotkatalog:
 
-## Backup
+```bash
+bash scripts/analyze-log.sh
+```
 
-### Backup script for data and configuration files
+Skriptet identifierar samtliga rader som innehåller ERROR i
+`logs/database.log` och sparar resultatet i `reports/errors.txt`.
 
-Run from the project root:
+## Säkerhetskopiering
 
-    bash scripts/backup-demo.sh
+### Säkerhetskopiering av data och konfigurationsfiler
 
-The script creates a compressed backup of the `data/` and `config/`
-directories. The backup is saved as `files.tar.gz` in a timestamped
-directory under `backups/`.
+Kör följande kommando från projektets rotkatalog:
 
-## Configuration
+```bash
+bash scripts/backup-demo.sh
+```
 
-### Script that updates the log level
+Skriptet skapar en komprimerad säkerhetskopia av katalogerna
+`data/` och `config/`.
 
-Run from the project root:
+Säkerhetskopian sparas som `files.tar.gz` i en tidsstämplad
+katalog under `backups/`.
 
-    bash scripts/configure-demo.sh
+## Konfigurationshantering med Bash
 
-The script updates `log_level` to `WARNING` in `config/database.conf`.
-A backup of the previous configuration is saved in
+### Uppdatering av loggnivå
+
+Kör följande kommando från projektets rotkatalog:
+
+```bash
+bash scripts/configure-demo.sh
+```
+
+Skriptet ändrar `log_level` till `WARNING` i `config/database.conf`.
+
+En säkerhetskopia av den tidigare konfigurationen sparas i
 `backups/database-before.conf`.
 
-The updated log level will be  displayed in the terminal.
+Den uppdaterade loggnivån visas i terminalen.
 
-### Script that enables backups
+### Aktivering av säkerhetskopiering
 
-Run from the project root:
+Kör följande kommando från projektets rotkatalog:
 
-    bash scripts/configure.sh
+```bash
+bash scripts/configure.sh
+```
 
-The script changes `backup_enabled` from `false` to `true`
-in `config/database.conf`. All other settings remain unchanged.
+Skriptet ändrar `backup_enabled` från `false` till `true` i
+`config/database.conf`. Övriga inställningar lämnas oförändrade.
 
-A backup of the previous configuration is saved in
+En säkerhetskopia av den tidigare konfigurationen sparas i
 `backups/database-before-configure.conf`.
 
-The updated value is displayed in the terminal.
+Det uppdaterade värdet visas i terminalen.
+
+## Konfigurationshantering med Ansible
+
+Ansible används för att automatisera konfigurationen av den
+simulerade databasdriftmiljön.
+
+### Filer
+
+- `ansible/inventory.yml` – Anger localhost som mål för körningen.
+- `ansible/demo.yml` – Demonstrerar skapande av en katalog och ändring av loggnivå.
+- `ansible/playbook.yml` – Automatiserar konfigurationen av databasdriftmiljön.
+
+### Demonstration – demo.yml
+
+Playbooken utför följande åtgärder:
+
+- Skapar katalogen `backups/demo-managed` om den saknas.
+- Sätter katalogens rättigheter till `0750`.
+- Ändrar `log_level` till `ERROR` i `config/database.conf`.
+- Sätter konfigurationsfilens rättigheter till `0640`.
+
+Kör följande kommando från projektets rotkatalog:
+
+```bash
+ansible-playbook -i ansible/inventory.yml ansible/demo.yml
+```
+
+### Egen playbook – playbook.yml
+
+Playbooken utför följande åtgärder:
+
+- Skapar katalogen `backups/managed` om den saknas.
+- Sätter katalogens rättigheter till `0750`.
+- Ändrar `max_connections` till `150` i `config/database.conf`.
+- Sätter konfigurationsfilens rättigheter till `0640`.
+- Lämnar övriga konfigurationsvärden oförändrade.
+
+### Körning
+
+Kör följande kommandon från projektets rotkatalog.
+
+Kontrollera syntaxen:
+
+```bash
+ansible-playbook -i ansible/inventory.yml ansible/playbook.yml --syntax-check
+```
+
+Förhandsgranska ändringarna:
+
+```bash
+ansible-playbook -i ansible/inventory.yml ansible/playbook.yml --check --diff
+```
+
+Kör playbooken:
+
+```bash
+ansible-playbook -i ansible/inventory.yml ansible/playbook.yml
+```
+
+### Verifiering
+
+Kontrollera att katalogen har skapats, att rättigheterna är
+korrekta och att konfigurationsvärdet har uppdaterats:
+
+```bash
+ls -ld backups/managed
+ls -l config/database.conf
+grep '^max_connections=' config/database.conf
+```
+
+Förväntat resultat:
+
+- Katalogens rättigheter är `0750` (drwxr-x---).
+- Konfigurationsfilens rättigheter är `0640` (-rw-r-----).
+- Konfigurationsvärdet är `max_connections=150`.
+
+### Idempotens
+
+Playbooken är idempotent, vilket innebär att upprepade körningar
+inte genomför några ytterligare ändringar när det önskade
+tillståndet redan har uppnåtts.
+
+Detta kan verifieras genom att köra playbooken ytterligare en gång.
+
+Förväntat resultat i PLAY RECAP:
+
+```text
+ok=2    changed=0    unreachable=0    failed=0
+```
