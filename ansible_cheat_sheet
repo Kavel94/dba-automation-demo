@@ -1,0 +1,51 @@
+# Ansible - Grundprincip
+
+inventory.yml     Talar om var en playbook ska köras. Vilka datorer/servrar som finns tillgängliga och hur Ansible ska ansluta dit.
+
+playbook.yml      Filen som Ansible kör. Innehåller en eller flera plays som talar om VAD som ska göras.
+
+Play              Talar om vad/vilka uppgifter som ska göras. Med andra ord, kopplar ihop en eller flera hosts med en uppsättning tasks.
+
+Tasks             Enskilda arbetsmoment som normalt utförs uppifrån och ned.
+
+Modules           Färdigskrivna verktyg som Ansible använder för att utföra arbetsuppgifter. Pre-written module. HUR något ska utföras.
+
+Parameters        Talar om för Ansible vilka inställningar som ska gälla.
+
+## Exempel på en playbook som innehåller en play med två tasks.
+
+---                                                         # --- Markerar början på ett YAML dokument.  
+- name: Configure local database environment                # - betyder "item in a list". - markerar ett objekt i en lista. Här börjar en ny play.  
+  hosts: local                                              # Anger vilken grupp i inventory som denna play ska köras mot.
+  gather_facts: false                                       # Samla in systeminformation? true = ja (standard), false = nej. 
+  tasks:                                                    # Lista över arbetsmoment. Varje ny task börjar med ett bindestreck som dras in 2 steg. 
+    - name: Create managed backup directory                 # Arbetsmomentets namn. Skapa en folder för backup.
+      ansible.builtin.file:                                 # Inbyggd modul för att hantera filer och kataloger.
+        path: "{{ playbook_dir }}/../backups/managed"       # Sökväg till katalogen som ska skapas/finnas. Utgår från platsen där playbooken ligger.
+        state: directory                                    # Önskat tillstånd. Katalogen ska finnas. Skapas om den saknas.
+        mode: '0750'                                        # Behörigheter katalogen ges av Ansible. Ägare: rwx, Grupp: r-x, Övriga: ---
+
+    - name: Configure maximum database connections          # Nästa arbetsmoment 2. Konfigurera maximalt antal databasanslutningar.
+      ansible.builtin.lineinfile:                           # Inbyggd modul för att hantera enskilda rader i en textfil.
+        path: "{{ playbook_dir }}/../config/database.conf"  # Sökväg till konfigurationsfilen som ska redigeras.
+        regexp: '^max_connections='                         # Reguljärt uttryck. Söker efter en rad som börjar med max_connections=
+        line: 'max_connections=150'                         # Önskat innehåll. Ersätter matchande rad eller lägger till den om den saknas.
+        mode: '0640'                                        # Behörigheter. Ägare: rw-, Grupp: r--, Övriga: --- Ägare får läsa/skriva, gupper läsa.
+
+## Exempel på inventory.yml. Allting som är indraget under local: tillhör local.
+
+---                                                                 # Början på ett YAML dokument.
+local:                                                              # Gruppnamn, kan väljas fritt.
+  hosts:                                                            # Datorer som tillhör gruppen.
+    localhost:                                                      # Den lokala datorn.
+      ansible_connection: local                                     # Kör lokalt utan SSH.
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"   # Talar om att Ansible ska använda samma Python-tolk för att köra sina 
+                                                                    # -Python-moduler som Ansible själv använder då Ansible och dess moduler 
+                                                                    # -till stor del skrivna i python.  
+                                                                  
+## Sambandet mellan inventory och playbook
+
+inventory.yml     local:          Definierar gruppen.
+playbook.yml      hosts: local    Väljer gruppen som ska hanteras.
+
+Gruppnamnet måste överensstämma mellan dessa två filer.
